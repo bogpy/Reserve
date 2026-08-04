@@ -1,0 +1,35 @@
+name: Complete bbtkru copy including tracked ignored files
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/copy-bbtkru-force.yml
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Reserve
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Clone bbtkru main
+        run: git clone --depth=1 --branch main https://github.com/bogpy/bbtkru.git /tmp/bbtkru-source
+
+      - name: Replace Reserve contents
+        run: |
+          rsync -a --delete --exclude='.git' /tmp/bbtkru-source/ ./
+
+      - name: Commit exact tracked snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f
+          git commit -m "Complete bbtkru snapshot including SQLite files"
+          git push origin main
